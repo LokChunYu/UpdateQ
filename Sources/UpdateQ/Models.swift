@@ -108,7 +108,7 @@ struct Recipe {
 
 enum Recipes {
     // 内嵌数据：不依赖 Bundle.module 资源包，避免组装 .app 时资源缺失导致启动崩溃
-    static let all: [Recipe] = [
+    private static let chunk1: [Recipe] = [
         Recipe(bundleId: "com.colliderli.iina", github: "iina/iina", cask: "iina", homepage: nil),
         Recipe(bundleId: "io.github.clash-verge-rev.clash-verge-rev", github: "clash-verge-rev/clash-verge-rev", cask: "clash-verge-rev", homepage: nil),
         Recipe(bundleId: "com.github.xxyzz.Latest", github: "mangerlahn/Latest", cask: "latest", homepage: nil),
@@ -137,6 +137,8 @@ enum Recipes {
         Recipe(bundleId: "com.jetbrains.intellij", github: nil, cask: "intellij-idea", homepage: nil),
         Recipe(bundleId: "com.postmanlabs.mac", github: nil, cask: "postman", homepage: nil),
         Recipe(bundleId: "md.obsidian", github: "obsidianmd/obsidian-releases", cask: "obsidian", homepage: nil),
+    ]
+    private static let chunk2: [Recipe] = [
         Recipe(bundleId: "com.raycast.macos", github: nil, cask: "raycast", homepage: nil),
         Recipe(bundleId: "com.1password.1password", github: nil, cask: "1password", homepage: nil),
         Recipe(bundleId: "com.pilotmoon.popclip", name: "PopClip", github: nil, cask: "popclip", homepage: "https://www.popclip.app/"),
@@ -165,6 +167,8 @@ enum Recipes {
         Recipe(bundleId: "org.libreoffice.script", github: nil, cask: "libreoffice", homepage: nil),
         Recipe(bundleId: "com.evernote.Evernote", github: nil, cask: "evernote", homepage: nil),
         Recipe(bundleId: "com.notion.id", github: nil, cask: "notion", homepage: nil),
+    ]
+    private static let chunk3: [Recipe] = [
         Recipe(bundleId: "com.todoist.mac.Todoist", github: nil, cask: "todoist", homepage: nil),
         Recipe(bundleId: "com.agilebits.onepassword7", github: nil, cask: "1password@7", homepage: nil),
         Recipe(bundleId: "com.bitwarden.desktop", github: "bitwarden/clients", cask: "bitwarden", homepage: nil),
@@ -193,6 +197,8 @@ enum Recipes {
         Recipe(bundleId: "io.insomnia.app", github: "Kong/insomnia", cask: "insomnia", homepage: nil),
         Recipe(bundleId: "com.tinyapp.TablePlus", github: nil, cask: "tableplus", homepage: nil),
         Recipe(bundleId: "com.sequel-ace.sequel-ace", github: "Sequel-Ace/Sequel-Ace", cask: "sequel-ace", homepage: nil),
+    ]
+    private static let chunk4: [Recipe] = [
         Recipe(bundleId: "com.dbeaver.dbeaver-ce", github: "dbeaver/dbeaver", cask: "dbeaver-community", homepage: nil),
         Recipe(bundleId: "org.pgadmin.pgadmin4", github: nil, cask: "pgadmin4", homepage: nil),
         Recipe(bundleId: "com.mongodb.compass", github: nil, cask: "mongodb-compass", homepage: nil),
@@ -222,6 +228,7 @@ enum Recipes {
         Recipe(bundleId: "com.utmapp.UTM", github: "utmapp/UTM", cask: "utm", homepage: nil),
         Recipe(bundleId: "io.balena.etcher", github: "balena-io/etcher", cask: "balenaetcher", homepage: nil),
     ]
+    static let all: [Recipe] = chunk1 + chunk2 + chunk3 + chunk4
     static let byBundleId: [String: Recipe] = Dictionary(all.map { ($0.bundleId, $0) }, uniquingKeysWith: { first, _ in first })
     static let byName: [String: Recipe] = Dictionary(
         all.compactMap { r in r.name.map { ($0.lowercased(), r) } },

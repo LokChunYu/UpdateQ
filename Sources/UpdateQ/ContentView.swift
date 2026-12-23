@@ -3,7 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject var model: AppViewModel
     @AppStorage("notifyOnUpdate") private var notifyOnUpdate = true
-    @State private var category: SidebarCategory = .allUpdates
+    @State private var category: SidebarCategory? = .allUpdates
 
     var body: some View {
         NavigationSplitView {
@@ -54,7 +54,7 @@ struct ContentView: View {
 
     @ViewBuilder
     private var detailList: some View {
-        let list = model.filtered(category: category)
+        let list = model.filtered(category: category ?? .allUpdates)
         if list.isEmpty && !model.isChecking {
             ContentUnavailableView(
                 model.items.isEmpty ? "尚未检查" : "没有符合条件的 App",

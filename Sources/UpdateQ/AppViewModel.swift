@@ -43,15 +43,21 @@ final class AppViewModel: ObservableObject {
         await withTaskGroup(of: (Int, CheckResult?).self) { group in
             var index = 0
             let limit = 8
-            func enqueue(_ i: Int) {
+            while index < min(limit, apps.count) {
+                let i = index
                 let app = apps[i]
                 group.addTask { (i, await UpdateChecker.check(app)) }
+                index += 1
             }
-            while index < min(limit, apps.count) { enqueue(index); index += 1 }
             for await (i, result) in group {
                 apply(result: result, at: i)
                 checkedCount += 1
-                if index < apps.count { enqueue(index); index += 1 }
+                if index < apps.count {
+                    let j = index
+                    let app = apps[j]
+                    group.addTask { (j, await UpdateChecker.check(app)) }
+                    index += 1
+                }
             }
         }
         isChecking = false
@@ -133,12 +139,13 @@ final class AppViewModel: ObservableObject {
 
     private func sendNotification() {
         guard Bundle.main.bundleIdentifier != nil else { return }
+        let count = updateCount
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()
             content.title = "UpdateQ"
-            content.body = "有 \(self.updateCount) 个 App 可以更新"
+            content.body = "有 \(count) 个 App 可以更新"
             let request = UNNotificationRequest(identifier: "updateq-check", content: content, trigger: nil)
             center.add(request)
         }

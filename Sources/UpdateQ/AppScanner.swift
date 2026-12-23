@@ -31,7 +31,8 @@ enum AppScanner {
                     if let v = plist[key] as? String, v.hasPrefix("http") { feeds.append(v) }
                 }
                 feeds.append(contentsOf: nestedFeedURLs(appPath: path))
-                feeds = Array(NSOrderedSet(array: feeds)) as? [String] ?? feeds
+                var seenFeeds = Set<String>()
+                feeds = feeds.filter { seenFeeds.insert($0).inserted }
 
                 apps.append(InstalledApp(
                     name: name, bundleId: bundleId, version: version, build: build,
