@@ -10,37 +10,29 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
-    strategy:
-      matrix:
-        arch: [arm64, x86_64]
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build (${{ matrix.arch }})
-        run: swift build -c release --arch ${{ matrix.arch }}
-
-      - name: Assemble UpdateQ.app
+      - name: Build both architectures
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          BIN=".build/${{ matrix.arch }}-apple-macosx/release/UpdateQ"
-          APP="dist/UpdateQ.app"
-          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-          cp "$BIN" "$APP/Contents/MacOS/UpdateQ"
-          cp Resources/Info.plist "$APP/Contents/Info.plist"
-          base64 -D -i Resources/AppIcon.png.b64 -o Resources/AppIcon.png
-          bash scripts/make-icon.sh "$APP"
-          codesign --force --deep --sign - "$APP"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-
-      - name: Create DMG
-        run: |
-          DMG="UpdateQ-${VERSION}-${{ matrix.arch }}.dmg"
-          hdiutil create -volname "UpdateQ" -srcfolder dist/UpdateQ.app -ov -format UDZO "$DMG"
-          ls -lh "$DMG"
+          base64 -D -i Resources/AppIcon.png.b64 -o Resources/AppIcon.png
+          for ARCH in arm64 x86_64; do
+            swift build -c release --arch $ARCH
+            APP="dist-$ARCH/UpdateQ.app"
+            mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+            cp ".build/$ARCH-apple-macosx/release/UpdateQ" "$APP/Contents/MacOS/UpdateQ"
+            cp Resources/Info.plist "$APP/Contents/Info.plist"
+            bash scripts/make-icon.sh "$APP"
+            codesign --force --deep --sign - "$APP"
+            hdiutil create -volname "UpdateQ" -srcfolder "$APP" -ov -format UDZO "UpdateQ-$VERSION-$ARCH.dmg"
+          done
+          ls -lh *.dmg
 
       - name: Upload to Release
         uses: softprops/action-gh-release@v2
         with:
-          files: UpdateQ-*-${{ matrix.arch }}.dmg
+          files: UpdateQ-*.dmg
           generate_release_notes: true
