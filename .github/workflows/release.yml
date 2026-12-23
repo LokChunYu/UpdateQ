@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    strategy:
+      matrix:
+        arch: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (${{ matrix.arch }})
+        run: swift build -c release --arch ${{ matrix.arch }}
+
+      - name: Assemble UpdateQ.app
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          BIN=".build/${{ matrix.arch }}-apple-macosx/release/UpdateQ"
+          APP="dist/UpdateQ.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp "$BIN" "$APP/Contents/MacOS/UpdateQ"
+          cp Resources/Info.plist "$APP/Contents/Info.plist"
+          RES_BUNDLE=".build/${{ matrix.arch }}-apple-macosx/release/UpdateQ_UpdateQ.bundle"
+          if [ -d "$RES_BUNDLE" ]; then
+            cp -R "$RES_BUNDLE" "$APP/Contents/Resources/"
+          fi
+          mkdir -p /tmp/AppIcon.iconset
+          python3 - << 'PY'
+          import struct, zlib
+          def png(size, rgb):
+              raw = b"".join(b"\x00" + bytes(rgb) * size for _ in range(size))
+              def chunk(tag, data):
+                  c = struct.pack(">I", len(data)) + tag + data
+                  return c + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+              ihdr = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+              return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          for size in [16, 32, 64, 128, 256, 512]:
+              open(f"/tmp/AppIcon.iconset/icon_{size}x{size}.png", "wb").write(png(size, (0, 122, 255)))
+              open(f"/tmp/AppIcon.iconset/icon_{size}x{size}@2x.png", "wb").write(png(size * 2, (0, 122, 255)))
+          PY
+          iconutil -c icns /tmp/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns" || true
+          codesign --force --deep --sign - "$APP"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Create DMG
+        run: |
+          DMG="UpdateQ-${VERSION}-${{ matrix.arch }}.dmg"
+          hdiutil create -volname "UpdateQ" -srcfolder dist/UpdateQ.app -ov -format UDZO "$DMG"
+          ls -lh "$DMG"
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: UpdateQ-*-${{ matrix.arch }}.dmg
+          generate_release_notes: true
