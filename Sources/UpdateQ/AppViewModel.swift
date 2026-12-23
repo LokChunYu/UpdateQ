@@ -20,6 +20,7 @@ final class AppViewModel: ObservableObject {
     func filtered(category: SidebarCategory) -> [AppUpdate] {
         var list: [AppUpdate]
         switch category {
+        case .allApps: list = items
         case .allUpdates: list = items.filter(\.hasUpdate)
         case .source(let s): list = items.filter { $0.source == s && $0.hasUpdate }
         case .upToDate: list = items.filter { $0.state == .upToDate }
@@ -145,12 +146,14 @@ final class AppViewModel: ObservableObject {
 }
 
 enum SidebarCategory: Hashable, Identifiable {
+    case allApps
     case allUpdates
     case source(UpdateSource)
     case upToDate
     case undetectable
     var id: String {
         switch self {
+        case .allApps: return "allapps"
         case .allUpdates: return "all"
         case .source(let s): return s.rawValue
         case .upToDate: return "uptodate"

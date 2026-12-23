@@ -25,8 +25,8 @@ macOS App 更新检查工具，检查你电脑上所有 App 是否有新版正�
 
 到 [Releases](https://github.com/LokChunYu/UpdateQ/releases) 下载对应芯片的 DMG：
 
-- Apple 芯片（M1/M2/M3/M4）：`UpdateQ-0.1.1-arm64.dmg`
-- Intel 芯片：`UpdateQ-0.1.1-x86_64.dmg`
+- Apple 芯片（M1/M2/M3/M4）：`UpdateQ-0.2.0-arm64.dmg`
+- Intel 芯片：`UpdateQ-0.2.0-x86_64.dmg`
 
 打开 DMG，把 UpdateQ 拖进「应用程序」。
 
@@ -48,7 +48,7 @@ swift build -c release --arch x86_64   # Intel
 
 ## 版本
 
-当前版本 v0.1.1，遵循语义化版本。
+当前版本 v0.2.0，遵循语义化版本。
 
 ## License
 

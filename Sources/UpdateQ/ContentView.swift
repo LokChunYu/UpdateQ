@@ -8,6 +8,7 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $category) {
+                row(.allApps, title: "全部 App", icon: "square.grid.2x2", count: model.items.count)
                 row(.allUpdates, title: "全部更新", icon: "arrow.down.circle", count: model.updateCount)
                 Section("更新来源") {
                     row(.source(.appStore), title: "App Store", icon: "bag", count: model.count(for: .appStore))
