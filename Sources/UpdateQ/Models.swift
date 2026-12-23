@@ -88,14 +88,38 @@ struct Recipe: Codable {
 }
 
 enum Recipes {
-    static let all: [Recipe] = load()
-    static let byBundleId: [String: Recipe] = Dictionary(uniqueKeysWithValues: all.map { ($0.bundleId, $0) })
-
-    private static func load() -> [Recipe] {
-        guard let url = Bundle.module.url(forResource: "recipes", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let recipes = try? JSONDecoder().decode([Recipe].self, from: data)
-        else { return [] }
-        return recipes
-    }
+    // 内嵌数据：不依赖 Bundle.module 资源包，避免组装 .app 时资源缺失导致启动崩溃
+    static let all: [Recipe] = [
+        Recipe(bundleId: "com.colliderli.iina", github: "iina/iina", cask: "iina", homepage: nil),
+        Recipe(bundleId: "io.github.clash-verge-rev.clash-verge-rev", github: "clash-verge-rev/clash-verge-rev", cask: "clash-verge-rev", homepage: nil),
+        Recipe(bundleId: "com.github.xxyzz.Latest", github: "mangerlahn/Latest", cask: "latest", homepage: nil),
+        Recipe(bundleId: "net.freemacsoft.AppCleaner", github: nil, cask: "appcleaner", homepage: "https://freemacsoft.net/appcleaner/"),
+        Recipe(bundleId: "com.google.Chrome", github: nil, cask: "google-chrome", homepage: nil),
+        Recipe(bundleId: "org.mozilla.firefox", github: nil, cask: "firefox", homepage: nil),
+        Recipe(bundleId: "com.microsoft.VSCode", github: nil, cask: "visual-studio-code", homepage: nil),
+        Recipe(bundleId: "com.todesktop.230313mzl4w4u92", github: nil, cask: "cursor", homepage: nil),
+        Recipe(bundleId: "com.spotify.client", github: nil, cask: "spotify", homepage: nil),
+        Recipe(bundleId: "com.tencent.xinWeChat", github: nil, cask: "wechat", homepage: nil),
+        Recipe(bundleId: "com.tencent.qq", github: nil, cask: "qq", homepage: nil),
+        Recipe(bundleId: "ru.keepcoder.Telegram", github: "telegramdesktop/tdesktop", cask: "telegram", homepage: nil),
+        Recipe(bundleId: "org.telegram.desktop", github: nil, cask: "telegram-desktop", homepage: nil),
+        Recipe(bundleId: "com.electron.lark", github: nil, cask: "feishu", homepage: nil),
+        Recipe(bundleId: "com.bytedance.macos.feishu", github: nil, cask: "feishu", homepage: nil),
+        Recipe(bundleId: "com.alibaba.DingTalkMac", github: nil, cask: "dingtalk", homepage: nil),
+        Recipe(bundleId: "com.netease.163music", github: nil, cask: "neteasemusic", homepage: nil),
+        Recipe(bundleId: "com.sublimetext.4", github: nil, cask: "sublime-text", homepage: nil),
+        Recipe(bundleId: "com.googlecode.iterm2", github: "gnachman/iTerm2", cask: "iterm2", homepage: nil),
+        Recipe(bundleId: "dev.warp.Warp-Stable", github: nil, cask: "warp", homepage: nil),
+        Recipe(bundleId: "com.figma.Desktop", github: nil, cask: "figma", homepage: nil),
+        Recipe(bundleId: "com.docker.docker", github: nil, cask: "docker", homepage: nil),
+        Recipe(bundleId: "com.obsproject.obs-studio", github: "obsproject/obs-studio", cask: "obs", homepage: nil),
+        Recipe(bundleId: "org.videolan.vlc", github: nil, cask: "vlc", homepage: nil),
+        Recipe(bundleId: "com.adobe.Photoshop", github: nil, cask: "adobe-creative-cloud", homepage: nil),
+        Recipe(bundleId: "com.jetbrains.intellij", github: nil, cask: "intellij-idea", homepage: nil),
+        Recipe(bundleId: "com.postmanlabs.mac", github: nil, cask: "postman", homepage: nil),
+        Recipe(bundleId: "md.obsidian", github: "obsidianmd/obsidian-releases", cask: "obsidian", homepage: nil),
+        Recipe(bundleId: "com.raycast.macos", github: nil, cask: "raycast", homepage: nil),
+        Recipe(bundleId: "com.1password.1password", github: nil, cask: "1password", homepage: nil),
+    ]
+    static let byBundleId: [String: Recipe] = Dictionary(all.map { ($0.bundleId, $0) }, uniquingKeysWith: { first, _ in first })
 }

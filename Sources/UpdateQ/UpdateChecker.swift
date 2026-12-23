@@ -11,7 +11,7 @@ enum UpdateChecker {
     private static let session: URLSession = {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 15
-        config.httpAdditionalHeaders = ["User-Agent": "UpdateQ/0.1.0"]
+        config.httpAdditionalHeaders = ["User-Agent": "UpdateQ/0.1.1"]
         return URLSession(configuration: config)
     }()
 

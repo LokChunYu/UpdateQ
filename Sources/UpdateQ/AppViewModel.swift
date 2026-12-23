@@ -103,7 +103,7 @@ final class AppViewModel: ObservableObject {
         do {
             let (bytes, response) = try await URLSession.shared.bytes(from: url)
             let total = response.expectedContentLength
-            let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first!
+            guard let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return }
             let dest = downloads.appendingPathComponent(url.lastPathComponent)
             FileManager.default.createFile(atPath: dest.path, contents: nil)
             let handle = try FileHandle(forWritingTo: dest)
@@ -131,6 +131,7 @@ final class AppViewModel: ObservableObject {
     }
 
     private func sendNotification() {
+        guard Bundle.main.bundleIdentifier != nil else { return }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }

@@ -7,8 +7,7 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "UpdateQ",
-            path: "Sources/UpdateQ",
-            resources: [.copy("recipes.json")]
+            path: "Sources/UpdateQ"
         )
     ]
 )
