@@ -122,10 +122,7 @@ enum UpdateChecker {
                   let url = URL(string: "https://api.github.com/repos/\(repo)/releases?per_page=50"),
                   let (data, _) = try? await session.data(from: url),
                   let releases = try? JSONDecoder().decode([GitHubRelease].self, from: data),
-                  let picked = releases
-                      .filter { !$0.prerelease && !$0.draft && !VersionCompare.isPrerelease($0.tag_name) }
-                      .filter { VersionCompare.normalize($0.tag_name).first == line }
-                      .max(by: { VersionCompare.isNewer(latest: $1.tag_name, than: $0.tag_name) })
+                  let picked = releases.filter { !$0.prerelease && !$0.draft && !VersionCompare.isPrerelease($0.tag_name) && VersionCompare.normalize($0.tag_name).first == line }.max(by: { VersionCompare.isNewer(latest: $1.tag_name, than: $0.tag_name) })
             else { return nil }
             release = picked
         } else {
