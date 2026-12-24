@@ -4,35 +4,51 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "要构建的已有标签，例如 v0.2.0"
+        required: true
+        default: "v0.2.0"
 
 permissions:
   contents: write
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version || github.ref_name }}
 
-      - name: Build both architectures
+      - name: Build both architectures and create DMGs
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          set -euo pipefail
+          TAG="${{ inputs.version || github.ref_name }}"
+          VERSION="${TAG#v}"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
           base64 -D -i Resources/AppIcon.png.b64 -o Resources/AppIcon.png
+
           for ARCH in arm64 x86_64; do
-            swift build -c release --arch $ARCH
-            APP="dist-$ARCH/UpdateQ.app"
+            swift build -c release --arch "$ARCH"
+            BIN=".build/${ARCH}-apple-macosx/release/UpdateQ"
+            APP="dist/${ARCH}/UpdateQ.app"
             mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-            cp ".build/$ARCH-apple-macosx/release/UpdateQ" "$APP/Contents/MacOS/UpdateQ"
+            cp "$BIN" "$APP/Contents/MacOS/UpdateQ"
             cp Resources/Info.plist "$APP/Contents/Info.plist"
             bash scripts/make-icon.sh "$APP"
             codesign --force --deep --sign - "$APP"
-            hdiutil create -volname "UpdateQ" -srcfolder "$APP" -ov -format UDZO "UpdateQ-$VERSION-$ARCH.dmg"
+            hdiutil create -volname "UpdateQ" -srcfolder "$APP" -ov -format UDZO "UpdateQ-${VERSION}-${ARCH}.dmg"
+            ls -lh "UpdateQ-${VERSION}-${ARCH}.dmg"
           done
-          ls -lh *.dmg
 
       - name: Upload to Release
         uses: softprops/action-gh-release@v2
         with:
-          files: UpdateQ-*.dmg
+          tag_name: ${{ env.TAG }}
+          files: |
+            UpdateQ-*-arm64.dmg
+            UpdateQ-*-x86_64.dmg
           generate_release_notes: true
